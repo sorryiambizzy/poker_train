@@ -1,0 +1,39 @@
+:root {
+  --bg: var(--tg-theme-bg-color, #f4f4f5);
+  --text: var(--tg-theme-text-color, #18181b);
+  --hint: var(--tg-theme-hint-color, #71717a);
+  --accent: var(--tg-theme-button-color, #2481cc);
+  --accent-text: var(--tg-theme-button-text-color, #ffffff);
+  --card-bg: #ffffff;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+.screen { max-width: 420px; margin: 0 auto; padding: 16px; }
+.hidden { display: none !important; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-text); font-size: 13px; }
+.label { color: var(--hint); font-size: 13px; margin: 12px 0 4px; }
+.cards { display: flex; gap: 6px; margin: 8px 0; }
+.card { width: 44px; height: 62px; border-radius: 6px; background: var(--card-bg);
+  color: #18181b; border: 1px solid #d4d4d8; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-weight: 700; font-size: 17px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.cards.big .card { width: 56px; height: 78px; font-size: 22px; }
+.card .suit { font-size: 1.1em; line-height: 1; }
+.card.red { color: #dc2626; }
+#checklist { list-style: none; padding: 0; margin: 8px 0 76px; }
+#checklist li { background: var(--card-bg); color: #18181b; border-radius: 8px;
+  margin-bottom: 6px; padding: 10px 12px; }
+#checklist label { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+#checklist input { width: 18px; height: 18px; }
+#checklist li.correct { background: #dcfce7; }
+#checklist li.missed  { background: #fef9c3; }
+#checklist li.wrong   { background: #fee2e2; }
+.explain { font-size: 13px; color: #52525b; margin-top: 6px; }
+.verdict { font-size: 12px; font-weight: 700; margin-left: auto; }
+.btn { position: fixed; left: 16px; right: 16px; bottom: 16px; max-width: 388px;
+  margin: 0 auto; padding: 14px; border: 0; border-radius: 10px;
+  background: var(--accent); color: var(--accent-text); font-size: 16px; }
+.btn:disabled { opacity: .6; }
+#screen-error { text-align: center; padding-top: 40vh; }
