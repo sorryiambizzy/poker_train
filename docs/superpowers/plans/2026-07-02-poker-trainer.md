@@ -32,7 +32,7 @@
 **Interfaces:**
 - Produces: `RANKS`, `SUITS`, `HAND_TYPES: list[str]`, `STAGES: dict[str,int]`, `full_deck() -> list[str]`, `rank_value(card: str) -> int`, `suit(card: str) -> str`, `Deal(stage: str, hole_cards: list[str], community_cards: list[str])`, `generate_deal(stage: str = "random", rng=None) -> Deal`.
 
-- [ ] **Step 1: Создать каркас**
+- [x] **Step 1: Создать каркас**
 
 `.gitignore`:
 ```
@@ -54,7 +54,7 @@ httpx>=0.27
 
 Установить зависимости: `cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`. Дальше все команды `python3`/`pytest` — через `backend/.venv/bin/`.
 
-- [ ] **Step 2: Написать падающий тест**
+- [x] **Step 2: Написать падающий тест**
 
 `backend/tests/test_cards.py`:
 ```python
@@ -106,12 +106,12 @@ def test_generate_deal_bad_stage():
         generate_deal("preflop")
 ```
 
-- [ ] **Step 3: Убедиться, что тест падает**
+- [x] **Step 3: Убедиться, что тест падает**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_cards.py -v`
 Expected: FAIL (ModuleNotFoundError: app.cards)
 
-- [ ] **Step 4: Реализовать cards.py**
+- [x] **Step 4: Реализовать cards.py**
 
 `backend/app/cards.py`:
 ```python
@@ -156,12 +156,12 @@ def generate_deal(stage: str = "random", rng=None) -> Deal:
     return Deal(stage=stage, hole_cards=deck[:2], community_cards=deck[2:2 + n])
 ```
 
-- [ ] **Step 5: Прогнать тесты**
+- [x] **Step 5: Прогнать тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_cards.py -v`
 Expected: 8 PASS
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add .gitignore backend/
@@ -182,7 +182,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: `cards.rank_value`, `cards.suit`.
 - Produces: `present_hand_types(cards: list[str]) -> set[str]` — принимает 5–7 карт, возвращает подмножество `HAND_TYPES`, которые можно составить из этих карт.
 
-- [ ] **Step 1: Написать падающие тесты**
+- [x] **Step 1: Написать падающие тесты**
 
 `backend/tests/test_evaluator.py`:
 ```python
@@ -234,12 +234,12 @@ def test_no_combinations():
     assert types == set()
 ```
 
-- [ ] **Step 2: Убедиться, что тесты падают**
+- [x] **Step 2: Убедиться, что тесты падают**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_evaluator.py -v`
 Expected: FAIL (ModuleNotFoundError: app.evaluator)
 
-- [ ] **Step 3: Реализовать evaluator.py**
+- [x] **Step 3: Реализовать evaluator.py**
 
 Прямые проверки по типам эквивалентны перебору 5-карточных подмножеств, но на порядок быстрее:
 
@@ -288,12 +288,12 @@ def present_hand_types(cards: list[str]) -> set[str]:
     return types
 ```
 
-- [ ] **Step 4: Прогнать тесты**
+- [x] **Step 4: Прогнать тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_evaluator.py -v`
 Expected: 8 PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/evaluator.py backend/tests/test_evaluator.py
@@ -314,7 +314,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: `cards.full_deck`, `cards.HAND_TYPES`, `evaluator.present_hand_types`.
 - Produces: `THRESHOLD = 0.02`, `combo_probabilities(hole_cards: list[str], community_cards: list[str]) -> dict[str, float]` (ключи — все 9 типов), `expected_checklist(probs: dict[str, float]) -> set[str]`.
 
-- [ ] **Step 1: Написать падающие тесты**
+- [x] **Step 1: Написать падающие тесты**
 
 Эталонные значения — классика покерной математики, вычислены точно:
 флеш-дро на флопе = 378/1081 ≈ 0.3497; гатшот = 178/1081 ≈ 0.1647.
@@ -366,12 +366,12 @@ def test_expected_checklist_threshold():
     assert THRESHOLD == 0.02
 ```
 
-- [ ] **Step 2: Убедиться, что тесты падают**
+- [x] **Step 2: Убедиться, что тесты падают**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_probability.py -v`
 Expected: FAIL (ModuleNotFoundError: app.probability)
 
-- [ ] **Step 3: Реализовать probability.py**
+- [x] **Step 3: Реализовать probability.py**
 
 `backend/app/probability.py`:
 ```python
@@ -403,12 +403,12 @@ def expected_checklist(probs: dict[str, float]) -> set[str]:
     return {t for t, p in probs.items() if p >= THRESHOLD}
 ```
 
-- [ ] **Step 4: Прогнать тесты**
+- [x] **Step 4: Прогнать тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_probability.py -v`
 Expected: 5 PASS (флоп-тесты перебирают 1081 доску — суммарно < 2 с)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/probability.py backend/tests/test_probability.py
@@ -429,7 +429,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: `probability.combo_probabilities`, `probability.expected_checklist`, `probability.THRESHOLD`, `evaluator.present_hand_types`, `cards.HAND_TYPES`.
 - Produces: `TYPE_NAMES_RU: dict[str, str]`, `grade(selected: list[str], hole_cards: list[str], community_cards: list[str]) -> dict` с ключами `correct`, `missed`, `wrong` (списки, отсортированы по силе комбинации) и `explanations` (по всем 9 типам: `{possible: bool, probability: float, reason: str}`).
 
-- [ ] **Step 1: Написать падающие тесты**
+- [x] **Step 1: Написать падающие тесты**
 
 `backend/tests/test_grading.py`:
 ```python
@@ -471,12 +471,12 @@ def test_type_names_cover_all():
     assert set(TYPE_NAMES_RU) == set(HAND_TYPES)
 ```
 
-- [ ] **Step 2: Убедиться, что тесты падают**
+- [x] **Step 2: Убедиться, что тесты падают**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_grading.py -v`
 Expected: FAIL (ModuleNotFoundError: app.grading)
 
-- [ ] **Step 3: Реализовать grading.py**
+- [x] **Step 3: Реализовать grading.py**
 
 `backend/app/grading.py`:
 ```python
@@ -531,12 +531,12 @@ def grade(selected: list[str], hole_cards: list[str],
     }
 ```
 
-- [ ] **Step 4: Прогнать тесты**
+- [x] **Step 4: Прогнать тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_grading.py -v`
 Expected: 4 PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/grading.py backend/tests/test_grading.py
@@ -557,7 +557,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: `cards.Deal`.
 - Produces: `TokenError(ValueError)`, `issue(deal: Deal) -> str`, `verify(token: str) -> dict` (payload с ключами `h` — hole_cards, `c` — community_cards, `s` — stage, `t` — unix-время выпуска). Секрет — env `DEAL_SECRET`. TTL 6 часов.
 
-- [ ] **Step 1: conftest с тестовым окружением**
+- [x] **Step 1: conftest с тестовым окружением**
 
 `backend/tests/conftest.py` (env выставляется до импорта приложения — нужен и задачам 6–7):
 ```python
@@ -568,7 +568,7 @@ os.environ.setdefault("DEAL_SECRET", "test-deal-secret")
 os.environ.setdefault("DEV_MODE", "0")
 ```
 
-- [ ] **Step 2: Написать падающие тесты**
+- [x] **Step 2: Написать падающие тесты**
 
 `backend/tests/test_deal_token.py`:
 ```python
@@ -613,12 +613,12 @@ def test_expired_token_rejected(monkeypatch):
         verify(token)
 ```
 
-- [ ] **Step 3: Убедиться, что тесты падают**
+- [x] **Step 3: Убедиться, что тесты падают**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_deal_token.py -v`
 Expected: FAIL (ModuleNotFoundError: app.deal_token)
 
-- [ ] **Step 4: Реализовать deal_token.py**
+- [x] **Step 4: Реализовать deal_token.py**
 
 `backend/app/deal_token.py`:
 ```python
@@ -670,12 +670,12 @@ def verify(token: str) -> dict:
     return payload
 ```
 
-- [ ] **Step 5: Прогнать тесты**
+- [x] **Step 5: Прогнать тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_deal_token.py -v`
 Expected: 4 PASS
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add backend/app/deal_token.py backend/tests/test_deal_token.py backend/tests/conftest.py
@@ -695,7 +695,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 **Interfaces:**
 - Produces: `AuthError(ValueError)` с атрибутом `reason` (`missing` / `missing_hash` / `bad_hash` / `expired`), `validate_init_data(init_data: str, bot_token: str) -> dict` (возвращает объект user из initData). Окно валидности `auth_date` — 24 часа.
 
-- [ ] **Step 1: Написать падающие тесты**
+- [x] **Step 1: Написать падающие тесты**
 
 `backend/tests/test_auth.py`:
 ```python
@@ -752,12 +752,12 @@ def test_expired_auth_date():
     assert e.value.reason == "expired"
 ```
 
-- [ ] **Step 2: Убедиться, что тесты падают**
+- [x] **Step 2: Убедиться, что тесты падают**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_auth.py -v`
 Expected: FAIL (ModuleNotFoundError: app.auth)
 
-- [ ] **Step 3: Реализовать auth.py**
+- [x] **Step 3: Реализовать auth.py**
 
 Алгоритм из документации Telegram Mini Apps: secret = HMAC-SHA256(key="WebAppData", msg=bot_token); hash = HMAC-SHA256(key=secret, msg=data_check_string), где data_check_string — отсортированные пары `key=value` (кроме hash) через `\n`.
 
@@ -797,12 +797,12 @@ def validate_init_data(init_data: str, bot_token: str) -> dict:
     return json.loads(pairs.get("user", "{}"))
 ```
 
-- [ ] **Step 4: Прогнать тесты**
+- [x] **Step 4: Прогнать тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_auth.py -v`
 Expected: 4 PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/auth.py backend/tests/test_auth.py
@@ -823,7 +823,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: всё из задач 1–6 (`generate_deal`, `HAND_TYPES`, `issue`, `verify`, `TokenError`, `grade`, `validate_init_data`, `AuthError`).
 - Produces: ASGI-приложение `app.main:app`; `GET /api/health` → `{"status":"ok"}`; `POST /api/deal` `{stage?}` → `{deal_token, stage, hole_cards, community_cards, checklist}`; `POST /api/answer` `{deal_token, selected}` → результат `grade()`. Заголовок авторизации: `X-Telegram-Init-Data`. `DEV_MODE=1` отключает авторизацию (user id 0).
 
-- [ ] **Step 1: Написать падающие тесты**
+- [x] **Step 1: Написать падающие тесты**
 
 `backend/tests/test_api.py`:
 ```python
@@ -885,12 +885,12 @@ def test_bad_deal_token():
     assert resp.status_code == 400
 ```
 
-- [ ] **Step 2: Убедиться, что тесты падают**
+- [x] **Step 2: Убедиться, что тесты падают**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_api.py -v`
 Expected: FAIL (ModuleNotFoundError: app.main)
 
-- [ ] **Step 3: Реализовать main.py**
+- [x] **Step 3: Реализовать main.py**
 
 `backend/app/main.py`:
 ```python
@@ -1010,12 +1010,12 @@ if os.path.isdir(_frontend_dir):
               name="static")
 ```
 
-- [ ] **Step 4: Прогнать все тесты**
+- [x] **Step 4: Прогнать все тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/ -v`
 Expected: все тесты задач 1–7 PASS (38 шт.)
 
-- [ ] **Step 5: Ручная проверка API**
+- [x] **Step 5: Ручная проверка API**
 
 ```bash
 cd backend && DEV_MODE=1 DEAL_SECRET=dev BOT_TOKEN=dev \
@@ -1027,7 +1027,7 @@ kill %1
 ```
 Expected: `{"status":"ok"}` и JSON раздачи с deal_token.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add backend/app/main.py backend/tests/test_api.py
@@ -1047,7 +1047,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: `POST /api/deal`, `POST /api/answer` (форматы из Task 7), `window.Telegram.WebApp` (initData, MainButton, themeParams).
 - Produces: одностраничное приложение; вне Telegram (нет initData) работает с обычными кнопками — сервер в DEV_MODE=1 пропускает авторизацию.
 
-- [ ] **Step 1: index.html**
+- [x] **Step 1: index.html**
 
 `frontend/index.html`:
 ```html
@@ -1082,7 +1082,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 </html>
 ```
 
-- [ ] **Step 2: style.css**
+- [x] **Step 2: style.css**
 
 `frontend/style.css`:
 ```css
@@ -1127,7 +1127,7 @@ body { background: var(--bg); color: var(--text);
 #screen-error { text-align: center; padding-top: 40vh; }
 ```
 
-- [ ] **Step 3: app.js**
+- [x] **Step 3: app.js**
 
 `frontend/app.js`:
 ```javascript
@@ -1297,7 +1297,7 @@ el("btn-next").addEventListener("click", newDeal);
 newDeal();
 ```
 
-- [ ] **Step 4: Ручная проверка в браузере**
+- [x] **Step 4: Ручная проверка в браузере**
 
 ```bash
 cd backend && DEV_MODE=1 DEAL_SECRET=dev BOT_TOKEN=dev \
@@ -1305,7 +1305,7 @@ cd backend && DEV_MODE=1 DEAL_SECRET=dev BOT_TOKEN=dev \
 ```
 Открыть `http://localhost:8001/`. Проверить: раздача отображается (карты стола + свои), 9 чекбоксов, «Проверить» → раскраска зелёный/жёлтый/красный + проценты и объяснения, «Новая раздача» → новый расклад. Остановить сервер, нажать «Новая раздача» → экран «Сервер недоступен» с кнопкой «Повторить»; поднять сервер, «Повторить» → работает.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/
@@ -1325,7 +1325,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: uvicorn-приложение `app.main:app` (порт 8001), статика `frontend/`.
 - Produces: конфиги с плейсхолдером `POKER_DOMAIN`, который заменяется на реальный домен при деплое (Task 10).
 
-- [ ] **Step 1: systemd-юнит**
+- [x] **Step 1: systemd-юнит**
 
 `deploy/poker-teacher.service`:
 ```ini
@@ -1346,7 +1346,7 @@ RestartSec=2
 WantedBy=multi-user.target
 ```
 
-- [ ] **Step 2: nginx-конфиг**
+- [x] **Step 2: nginx-конфиг**
 
 `deploy/nginx-poker.conf`:
 ```nginx
@@ -1380,7 +1380,7 @@ server {
 }
 ```
 
-- [ ] **Step 3: DEPLOY.md**
+- [x] **Step 3: DEPLOY.md**
 
 `deploy/DEPLOY.md`:
 ```markdown
@@ -1452,7 +1452,7 @@ Configure Menu Button → URL: https://POKER_DOMAIN/ → название кно
 При изменении фронтенда поднять ?v=N у style.css/app.js в index.html.
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add deploy/
