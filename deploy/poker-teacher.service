@@ -1,0 +1,15 @@
+[Unit]
+Description=Poker Teacher backend (FastAPI)
+After=network.target
+
+[Service]
+User=poker
+Group=poker
+WorkingDirectory=/opt/poker-teacher/backend
+EnvironmentFile=/etc/poker-teacher.env
+ExecStart=/opt/poker-teacher/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
