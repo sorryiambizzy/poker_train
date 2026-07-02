@@ -18,7 +18,7 @@ TYPE_NAMES_RU = {
 def _reason(hand_type: str, prob: float, already: bool) -> str:
     name = TYPE_NAMES_RU[hand_type]
     if already:
-        return f"{name} уже собрана на текущей улице."
+        return f"{name} — уже есть на текущей улице."
     if prob >= THRESHOLD:
         return f"Может собраться к риверу, вероятность {prob:.1%}."
     if prob > 0:
