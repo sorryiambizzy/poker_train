@@ -31,7 +31,7 @@
 **Interfaces:**
 - Produces: `ORDER_TIE_EPS = 0.02`; `grade(selected: list[str], hole_cards, community_cards, ranked: bool = False) -> dict` — при `ranked=True` параметр `selected` трактуется как упорядоченный список (сверху вниз); в ответе всегда есть `order_errors`, `true_order`, `order_pairs`.
 
-- [ ] **Step 1: Дописать падающие тесты в test_grading.py**
+- [x] **Step 1: Дописать падающие тесты в test_grading.py**
 
 Эталонные вероятности для флопа `Ah Kh / 7h 2h Qs` (движок точный):
 пара 633/1081 ≈ 0.5856, флеш 378/1081 ≈ 0.3497, две пары 90/1081 ≈ 0.0833 —
@@ -78,12 +78,12 @@ def test_ranked_ignores_wrong_picks_in_order():
     assert result["order_pairs"] == {"correct": 3, "total": 3}
 ```
 
-- [ ] **Step 2: Убедиться, что тесты падают**
+- [x] **Step 2: Убедиться, что тесты падают**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_grading.py -q`
 Expected: FAIL (KeyError: 'true_order' / TypeError: unexpected keyword 'ranked')
 
-- [ ] **Step 3: Реализовать в grading.py**
+- [x] **Step 3: Реализовать в grading.py**
 
 Заменить функцию `grade` (шапка файла, `TYPE_NAMES_RU`, `_reason` не меняются), добавить константу:
 
@@ -136,12 +136,12 @@ def grade(selected: list[str], hole_cards: list[str],
     }
 ```
 
-- [ ] **Step 4: Прогнать тесты**
+- [x] **Step 4: Прогнать тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_grading.py -q`
 Expected: 9 PASS (4 старых + 5 новых)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/grading.py backend/tests/test_grading.py
@@ -162,7 +162,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: `grading.grade(selected, h, c, ranked=...)` из Task 1.
 - Produces: `POST /api/answer` `{deal_token, ranked?: [...], selected?: [...]}`; оба отсутствуют → 400 `{"error": "no_answer"}`.
 
-- [ ] **Step 1: Обновить и дописать тесты**
+- [x] **Step 1: Обновить и дописать тесты**
 
 В `test_deal_and_answer_roundtrip` заменить запрос и проверку ключей:
 
@@ -201,12 +201,12 @@ def test_answer_requires_ranked_or_selected():
     assert resp.status_code == 400
 ```
 
-- [ ] **Step 2: Убедиться, что тесты падают**
+- [x] **Step 2: Убедиться, что тесты падают**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/test_api.py -q`
 Expected: FAIL (422 вместо 200: поле `selected` обязательное в старой модели)
 
-- [ ] **Step 3: Реализовать в main.py**
+- [x] **Step 3: Реализовать в main.py**
 
 ```python
 class AnswerRequest(BaseModel):
@@ -234,12 +234,12 @@ class AnswerRequest(BaseModel):
 
 (старый `log.info("rid=%s graded selected=...")` удаляется.)
 
-- [ ] **Step 4: Прогнать все тесты**
+- [x] **Step 4: Прогнать все тесты**
 
 Run: `cd backend && .venv/bin/python -m pytest tests/ -q`
 Expected: 45 passed (38 было + 5 grading + 2 api)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add backend/app/main.py backend/tests/test_api.py
@@ -259,7 +259,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: API из Task 2.
 - Produces: UI по спеке; `ranked` собирается из элементов списка выше `#divider`.
 
-- [ ] **Step 1: index.html**
+- [x] **Step 1: index.html**
 
 Заменить `<ul id="checklist"></ul>` и строку подписи, добавить блок правильного порядка, поднять версии:
 
@@ -271,7 +271,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 `style.css?v=1` → `style.css?v=2`, `app.js?v=1` → `app.js?v=2`.
 
-- [ ] **Step 2: style.css**
+- [x] **Step 2: style.css**
 
 Удалить блоки `#checklist label`, `#checklist input`; заменить `.verdict` и низ списка; добавить DnD-стили:
 
@@ -295,7 +295,7 @@ li.divider { border: 1px dashed var(--hint); border-radius: 8px; color: var(--hi
 
 (строка `.screen` заменяет существующую; `#checklist li.correct/.missed/.wrong`, `.explain`, `.btn` остаются.)
 
-- [ ] **Step 3: app.js — рендер раздачи, DnD, отправка, разбор**
+- [x] **Step 3: app.js — рендер раздачи, DnD, отправка, разбор**
 
 Заменить `renderDeal`, `renderResult`, `submit` и добавить DnD-блок и `shuffled`/`rankedFromList` (остальное — `fetchJson`, `cardHtml`, `showError`, `setMainButton`, `newDeal`, `handleError`, обработчики кнопок — без изменений):
 
@@ -443,11 +443,11 @@ function renderResult(result) {
 }
 ```
 
-- [ ] **Step 4: Проверка в браузере (verify-навык)**
+- [x] **Step 4: Проверка в браузере (verify-навык)**
 
 Запустить `DEV_MODE=1 DEAL_SECRET=dev BOT_TOKEN=dev .venv/bin/uvicorn app.main:app --port 8001`, прогнать в headless Chrome (puppeteer-core): эмуляция перетаскивания мышью за ручку (mouse.down на .handle → mouse.move → mouse.up), перетащить 2–3 комбинации над черту, отправить, проверить метки «↑/↓», блок «Правильный порядок», раскраску; новая раздача сбрасывает всё под черту. Скриншоты.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/
@@ -462,10 +462,10 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 **Files:** нет новых.
 
-- [ ] **Step 1:** Слить ветку в master после зелёных тестов (finishing-a-development-branch).
-- [ ] **Step 2:** `rsync -a -e "ssh -i ~/.ssh/id_ed25519_poker_vds" --exclude .venv --exclude __pycache__ --exclude .git --exclude .pytest_cache ./ root@144.31.56.163:/opt/poker-teacher/ && ssh ... systemctl restart poker-teacher`
-- [ ] **Step 3:** Прод-проверки: `curl https://poker-teacher.duckdns.org/api/health`; `/api/answer` c `ranked` через валидный токен вернёт новые поля (проверить через прод-прогон в браузере нельзя без initData — проверить, что index.html содержит `?v=2`, и попросить пользователя открыть Mini App).
-- [ ] **Step 4:** Обновить `docs/DECISIONS.md` при необходимости, отметить чекбоксы плана, закоммитить.
+- [x] **Step 1:** Слить ветку в master после зелёных тестов (finishing-a-development-branch).
+- [x] **Step 2:** `rsync -a -e "ssh -i ~/.ssh/id_ed25519_poker_vds" --exclude .venv --exclude __pycache__ --exclude .git --exclude .pytest_cache ./ root@144.31.56.163:/opt/poker-teacher/ && ssh ... systemctl restart poker-teacher`
+- [x] **Step 3:** Прод-проверки: `curl https://poker-teacher.duckdns.org/api/health`; `/api/answer` c `ranked` через валидный токен вернёт новые поля (проверить через прод-прогон в браузере нельзя без initData — проверить, что index.html содержит `?v=2`, и попросить пользователя открыть Mini App).
+- [x] **Step 4:** Обновить `docs/DECISIONS.md` при необходимости, отметить чекбоксы плана, закоммитить.
 
 ## Самопроверка плана
 
