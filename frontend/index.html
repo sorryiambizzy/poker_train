@@ -6,7 +6,7 @@
 <title>Покерный тренажёр</title>
 <link rel="icon" href="data:,">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="screen-error" class="screen hidden">
@@ -20,11 +20,12 @@
   </div>
   <p class="label">Ваши карты</p>
   <div id="hole" class="cards big"></div>
-  <p class="label" id="task-label">Какие комбинации могут собраться к риверу?</p>
+  <p class="label" id="task-label">Перетащите возможные комбинации наверх — от самой вероятной к самой редкой</p>
   <ul id="checklist"></ul>
+  <div id="true-order" class="hidden"></div>
   <button id="btn-submit" class="btn hidden">Проверить</button>
   <button id="btn-next" class="btn hidden">Новая раздача</button>
 </main>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

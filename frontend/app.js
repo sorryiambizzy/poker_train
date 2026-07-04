@@ -14,6 +14,16 @@ const SUIT_CHARS = { h: "♥", d: "♦", c: "♣", s: "♠" };
 const el = (id) => document.getElementById(id);
 let deal = null;
 let busy = false;
+let resultShown = false;
+
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 async function fetchJson(path, body) {
   const ctrl = new AbortController();
@@ -72,41 +82,115 @@ function setMainButton(mode) {
 }
 
 function renderDeal() {
+  resultShown = false;
   el("screen-error").classList.add("hidden");
   el("screen-game").classList.remove("hidden");
   el("stage-badge").textContent = STAGE_NAMES[deal.stage];
   el("community").innerHTML = deal.community_cards.map(cardHtml).join("");
   el("hole").innerHTML = deal.hole_cards.map(cardHtml).join("");
   el("task-label").textContent = deal.stage === "river"
-    ? "Какие комбинации у вас собраны?"
-    : "Какие комбинации могут собраться к риверу?";
-  el("checklist").innerHTML = deal.checklist.map((t) =>
-    `<li data-type="${t}"><label>` +
-    `<input type="checkbox" value="${t}"> ${HAND_NAMES[t]}` +
-    `</label></li>`).join("");
+    ? "Перетащите собранные комбинации наверх"
+    : "Перетащите возможные комбинации наверх — от самой вероятной к самой редкой";
+  el("checklist").innerHTML =
+    '<li id="divider" class="divider">— ниже не соберётся —</li>' +
+    shuffled(deal.checklist).map((t) =>
+      `<li data-type="${t}" class="combo"><div class="row">` +
+      `<span class="name">${HAND_NAMES[t]}</span>` +
+      `<span class="order-mark"></span><span class="verdict"></span>` +
+      `<span class="handle">≡</span></div></li>`).join("");
+  el("true-order").classList.add("hidden");
+  el("true-order").innerHTML = "";
   setMainButton("submit");
 }
 
+el("checklist").addEventListener("pointerdown", (e) => {
+  if (resultShown || busy) return;
+  const handle = e.target.closest(".handle");
+  if (!handle) return;
+  const li = handle.closest("li.combo");
+  const list = el("checklist");
+  const pointerId = e.pointerId;
+  e.preventDefault();
+  if (inTelegram && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  li.classList.add("dragging");
+  let lastY = e.clientY;
+  let offset = 0;
+  const step = (sib) => sib.getBoundingClientRect().height + 6;
+
+  function onMove(ev) {
+    if (ev.pointerId !== pointerId) return;
+    offset += ev.clientY - lastY;
+    lastY = ev.clientY;
+    let next = li.nextElementSibling;
+    while (next && offset > step(next) / 2) {
+      offset -= step(next);
+      list.insertBefore(next, li);
+      next = li.nextElementSibling;
+    }
+    let prev = li.previousElementSibling;
+    while (prev && offset < -step(prev) / 2) {
+      offset += step(prev);
+      list.insertBefore(li, prev);
+      prev = li.previousElementSibling;
+    }
+    li.style.transform = `translateY(${offset}px)`;
+  }
+
+  function onUp(ev) {
+    if (ev.pointerId !== pointerId) return;
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
+    li.classList.remove("dragging");
+    li.style.transform = "";
+    if (inTelegram && tg.enableVerticalSwipes) tg.enableVerticalSwipes();
+  }
+
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
+});
+
+function rankedFromList() {
+  const ranked = [];
+  for (const child of el("checklist").children) {
+    if (child.id === "divider") break;
+    ranked.push(child.dataset.type);
+  }
+  return ranked;
+}
+
 function renderResult(result) {
+  resultShown = true;
   const verdicts = {};
   result.correct.forEach((t) => (verdicts[t] = ["correct", "верно"]));
   result.missed.forEach((t) => (verdicts[t] = ["missed", "пропущено"]));
   result.wrong.forEach((t) => (verdicts[t] = ["wrong", "лишнее"]));
-  document.querySelectorAll("#checklist li").forEach((li) => {
+  const up = new Set(result.order_errors.map((e) => e.above));
+  const down = new Set(result.order_errors.map((e) => e.below));
+  document.querySelectorAll("#checklist li.combo").forEach((li) => {
     const t = li.dataset.type;
-    li.querySelector("input").disabled = true;
     const expl = result.explanations[t];
     const verdict = verdicts[t];
     if (verdict) {
       li.classList.add(verdict[0]);
-      li.querySelector("label").insertAdjacentHTML(
-        "beforeend", `<span class="verdict">${verdict[1]}</span>`);
+      li.querySelector(".verdict").textContent = verdict[1];
     }
+    if (up.has(t)) li.querySelector(".order-mark").textContent = "↑ выше";
+    else if (down.has(t)) li.querySelector(".order-mark").textContent = "↓ ниже";
+    li.querySelector(".handle").textContent = "";
     const pct = (expl.probability * 100).toFixed(1);
     li.insertAdjacentHTML(
       "beforeend",
       `<div class="explain">${pct}% — ${expl.reason}</div>`);
   });
+  if (result.true_order.length) {
+    el("true-order").innerHTML = "<b>Правильный порядок:</b> " +
+      result.true_order.map((o, i) =>
+        `${i + 1}. ${HAND_NAMES[o.type]} ${(o.probability * 100).toFixed(0)}%`)
+        .join(" · ");
+    el("true-order").classList.remove("hidden");
+  }
   setMainButton("next");
 }
 
@@ -127,12 +211,9 @@ async function submit() {
   if (busy || !deal) return;
   busy = true;
   if (inTelegram) tg.MainButton.showProgress();
-  const selected = Array.from(
-    document.querySelectorAll("#checklist input:checked"),
-    (i) => i.value);
   try {
     const result = await fetchJson("/api/answer",
-      { deal_token: deal.deal_token, selected });
+      { deal_token: deal.deal_token, ranked: rankedFromList() });
     renderResult(result);
   } catch (err) {
     if (err.status === 400) {
