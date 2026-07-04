@@ -35,16 +35,37 @@ def test_deal_and_answer_roundtrip():
 
     resp2 = client.post(
         "/api/answer",
-        json={"deal_token": deal["deal_token"], "selected": ["pair"]},
+        json={"deal_token": deal["deal_token"], "ranked": ["pair"]},
         headers=_headers())
     assert resp2.status_code == 200
     result = resp2.json()
-    assert set(result) == {"correct", "missed", "wrong", "explanations"}
+    assert set(result) == {"correct", "missed", "wrong", "explanations",
+                           "order_errors", "true_order", "order_pairs"}
     assert set(result["explanations"]) == set(HAND_TYPES)
 
 
 def test_bad_stage():
     resp = client.post("/api/deal", json={"stage": "preflop"},
+                       headers=_headers())
+    assert resp.status_code == 400
+
+
+def test_answer_selected_fallback():
+    deal = client.post("/api/deal", json={"stage": "flop"},
+                       headers=_headers()).json()
+    resp = client.post(
+        "/api/answer",
+        json={"deal_token": deal["deal_token"], "selected": ["pair"]},
+        headers=_headers())
+    assert resp.status_code == 200
+    assert resp.json()["order_pairs"] == {"correct": 0, "total": 0}
+
+
+def test_answer_requires_ranked_or_selected():
+    deal = client.post("/api/deal", json={"stage": "flop"},
+                       headers=_headers()).json()
+    resp = client.post("/api/answer",
+                       json={"deal_token": deal["deal_token"]},
                        headers=_headers())
     assert resp.status_code == 400
 

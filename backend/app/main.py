@@ -63,7 +63,8 @@ class DealRequest(BaseModel):
 
 class AnswerRequest(BaseModel):
     deal_token: str
-    selected: list[str]
+    ranked: list[str] | None = None
+    selected: list[str] | None = None
 
 
 @app.get("/api/health")
@@ -99,11 +100,17 @@ def api_answer(body: AnswerRequest, request: Request):
         log.warning("rid=%s bad_deal_token reason=%s",
                     request.state.rid, exc)
         raise HTTPException(400, {"error": "bad_deal_token"})
-    result = grading.grade(body.selected, payload["h"], payload["c"])
-    log.info("rid=%s graded selected=%s correct=%s missed=%s wrong=%s",
-             request.state.rid, ",".join(body.selected),
+    if body.ranked is None and body.selected is None:
+        raise HTTPException(400, {"error": "no_answer"})
+    answer = body.ranked if body.ranked is not None else body.selected
+    result = grading.grade(answer, payload["h"], payload["c"],
+                           ranked=body.ranked is not None)
+    log.info("rid=%s graded ranked=%s answer=%s correct=%s missed=%s "
+             "wrong=%s order=%s/%s",
+             request.state.rid, body.ranked is not None, ",".join(answer),
              ",".join(result["correct"]), ",".join(result["missed"]),
-             ",".join(result["wrong"]))
+             ",".join(result["wrong"]), result["order_pairs"]["correct"],
+             result["order_pairs"]["total"])
     return result
 
 
