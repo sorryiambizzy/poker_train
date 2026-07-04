@@ -34,3 +34,43 @@ def test_grade_ignores_unknown_types():
 
 def test_type_names_cover_all():
     assert set(TYPE_NAMES_RU) == set(HAND_TYPES)
+
+
+def test_true_order_always_present():
+    result = grade(["pair"], ["Ah", "Kh"], ["7h", "2h", "Qs"])
+    types = [o["type"] for o in result["true_order"]]
+    assert types == ["pair", "flush", "two_pair"]
+    assert result["order_pairs"] == {"correct": 0, "total": 0}
+    assert result["order_errors"] == []
+
+
+def test_ranked_order_errors_and_pairs():
+    # правильный порядок: pair > flush > two_pair; пользователь поставил flush выше pair
+    result = grade(["flush", "pair", "two_pair"],
+                   ["Ah", "Kh"], ["7h", "2h", "Qs"], ranked=True)
+    assert result["order_pairs"] == {"correct": 2, "total": 3}
+    assert result["order_errors"] == [{"above": "pair", "below": "flush"}]
+
+
+def test_ranked_perfect_order():
+    result = grade(["pair", "flush", "two_pair"],
+                   ["Ah", "Kh"], ["7h", "2h", "Qs"], ranked=True)
+    assert result["order_pairs"] == {"correct": 3, "total": 3}
+    assert result["order_errors"] == []
+
+
+def test_ranked_river_all_ties():
+    # на ривере все возможные = 1.0 — любой порядок верен, пар нет
+    result = grade(["full_house", "pair", "set", "two_pair"],
+                   ["As", "Ad"], ["Ac", "Kd", "Kc", "2h", "7s"], ranked=True)
+    assert result["order_pairs"] == {"correct": 0, "total": 0}
+    assert result["order_errors"] == []
+    assert result["correct"] == ["pair", "two_pair", "set", "full_house"]
+
+
+def test_ranked_ignores_wrong_picks_in_order():
+    # straight невозможен — в оценке порядка не участвует, но попадает в wrong
+    result = grade(["straight", "pair", "flush", "two_pair"],
+                   ["Ah", "Kh"], ["7h", "2h", "Qs"], ranked=True)
+    assert "straight" in result["wrong"]
+    assert result["order_pairs"] == {"correct": 3, "total": 3}
