@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Покерный тренажёр</title>
+<link rel="icon" href="data:,">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<main id="screen-error" class="screen hidden">
+  <p id="error-text"></p>
+  <button id="btn-retry" class="btn">Повторить</button>
+</main>
+<main id="screen-game" class="screen hidden">
+  <div class="board">
+    <span id="stage-badge" class="badge"></span>
+    <div id="community" class="cards"></div>
+  </div>
+  <p class="label">Ваши карты</p>
+  <div id="hole" class="cards big"></div>
+  <p class="label" id="task-label">Перетащите возможные комбинации наверх — от самой вероятной к самой редкой</p>
+  <ul id="checklist"></ul>
+  <div id="true-order" class="hidden"></div>
+  <button id="btn-submit" class="btn hidden">Проверить</button>
+  <button id="btn-next" class="btn hidden">Новая раздача</button>
+</main>
+<script src="app.js?v=2"></script>
+</body>
+</html>
